@@ -690,6 +690,22 @@ export default function PedidoVendas() {
         localStorage.getItem('PedidoSelecionadoId') || '0';
       const pedidoPalmpvSel =
         localStorage.getItem('PedidoSelecionadoPALMPV') || '';
+      if (
+        String(escolhido) === '0' &&
+        String(pedidoIdSel) === '0' &&
+        String(pedidoPalmpvSel).trim() === ''
+      ) {
+        localStorage.removeItem('@Portal/PedidoEmDigitacao');
+        localStorage.removeItem('ClienteEscolhido');
+        localStorage.removeItem('ClienteNome');
+        localStorage.removeItem('PedidoSelecionadoId');
+        localStorage.removeItem('PedidoSelecionadoPALMPV');
+        localStorage.removeItem('PedidoInfoFilial');
+        localStorage.removeItem('PedidoInfoTipoNegociacaoId');
+        localStorage.removeItem('PedidoInfoTipPed');
+        localStorage.removeItem('PedidoInfoObservacao');
+        return;
+      }
       if (escolhido && String(escolhido) !== '0') {
         setCodCliente(String(escolhido));
         codCliente = String(escolhido);
@@ -8311,17 +8327,17 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
         vendedorId: item.vendedorId,
         palMPV: item.palMPV,
         produtoId: item.produtoId,
-        descProduto: item.produto.nome,
+        descProduto: item.produto?.nome ?? '',
         quant: item.quant,
         valUnit: item.valUnit,
         valTotal: item.valTotal,
-        unidade: item.produto.tipoUnid,
+        unidade: item.produto?.tipoUnid ?? '',
         produto: {
-          nome: item.produto.nome,
-          conv: item.produto.conv,
-          aliIpi: item.produto.aliIpi,
-          tipoUnid: item.produto.tipoUnid,
-          tipoUnid2: item.produto.tipoUnid2,
+          nome: item.produto?.nome ?? '',
+          conv: item.produto?.conv ?? 0,
+          aliIpi: item.produto?.aliIpi ?? 0,
+          tipoUnid: item.produto?.tipoUnid ?? '',
+          tipoUnid2: item.produto?.tipoUnid2 ?? '',
         },
       };
       novosItens.push(novoItem);
@@ -8346,17 +8362,17 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
         vendedorId: item.vendedorId,
         palMPV: numPedido,
         produtoId: item.produtoId,
-        descProduto: item.produto.nome,
+        descProduto: item.produto?.nome ?? '',
         quant: item.quant,
         valUnit: item.valUnit,
         valTotal: item.valTotal,
-        unidade: item.produto.tipoUnid,
+        unidade: item.produto?.tipoUnid ?? '',
         produto: {
-          nome: item.produto.nome,
-          conv: item.produto.conv,
-          aliIpi: item.produto.aliIpi,
-          tipoUnid: item.produto.tipoUnid,
-          tipoUnid2: item.produto.tipoUnid2,
+          nome: item.produto?.nome ?? '',
+          conv: item.produto?.conv ?? 0,
+          aliIpi: item.produto?.aliIpi ?? 0,
+          tipoUnid: item.produto?.tipoUnid ?? '',
+          tipoUnid2: item.produto?.tipoUnid2 ?? '',
         },
       };
       novosItens.push(novoItem);
@@ -8418,7 +8434,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
   //========================================================================================
 
   async function GetItensPedido() {
-    console.log('id do cabeçalho edutar', cabecalgoId);
+    console.log('id do cabeçalho editar', cabecalgoId);
 
     await api
       .get(
@@ -8833,6 +8849,41 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
   //==========================================================================
   function EditarPedidoPendente03Ultimo() {
     window.scrollTo(0, 0);
+    try {
+      const clienteIdLS = JSON.parse(
+        localStorage.getItem('ClienteEscolhido') || '0'
+      );
+      const clienteNomeLS = String(
+        localStorage.getItem('ClienteNome') || ''
+      );
+      const filialLS = String(localStorage.getItem('PedidoInfoFilial') || '');
+      const pedidoIdLS = Number(
+        localStorage.getItem('PedidoSelecionadoId') || '0'
+      );
+      const palmpvLS = String(
+        localStorage.getItem('PedidoSelecionadoPALMPV') || ''
+      );
+      const tipoNegLS = Number(
+        localStorage.getItem('PedidoInfoTipoNegociacaoId') || '0'
+      );
+      setCodCliente(String(clienteIdLS));
+      codCliente = String(clienteIdLS);
+      setParceiroPedidoSelecionado(clienteNomeLS);
+      setFilialPedidoSelecionado(filialLS);
+      setCodEmpresa(filialLS);
+      codEmpresa = filialLS;
+      if (!idPedidoSelecionado || idPedidoSelecionado == 0) {
+        setIdPedidoSelecionado(pedidoIdLS);
+        idPedidoSelecionado = pedidoIdLS;
+      }
+      if (!palMPVEscolhido || palMPVEscolhido == '') {
+        setpalMPVEscolhido(palmpvLS);
+        palMPVEscolhido = palmpvLS;
+      }
+      if (tipoNegLS > 0) {
+        setTipoNegociacaoPedidoSelecionadoId(tipoNegLS);
+      }
+    } catch {}
     setEditando(true);
     editando = true;
     setEditandoRascunho(true);
@@ -8841,7 +8892,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
     GetPedidoEditar03();
   }
   async function GetPedidoEditar03() {
-    console.log('codigo Clientes', codCliente);
+    console.log('codigo ClientesBD', codCliente);
     const vendedor = Number(usuario.username);
     if (!isOnline) {
       try {
@@ -8886,6 +8937,13 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
         observacao = cabecalhoFilterId[0].observacao;
         setCodEmpresa(String(cabecalhoFilterId[0].filial));
         codEmpresa = String(cabecalhoFilterId[0].filial);
+        setFilialPedidoSelecionado(cabecalhoFilterId[0].filial);
+        filialPedidoSelecionado = cabecalhoFilterId[0].filial;
+        setParceiroPedidoSelecionadoId(cabecalhoFilterId[0].parceiroId);
+        parceiroPedidoSelecionadoId = cabecalhoFilterId[0].parceiroId;
+        setParceiroPedidoSelecionado(
+          String(localStorage.getItem('ClienteNome') || '')
+        );
         setSomaTotal(cabecalhoFilterId[0].valor);
         somaTotal = cabecalhoFilterId[0].valor;
         console.log('data atual 2', cabecalhoFilterId[0].dataEntrega);
@@ -8896,14 +8954,130 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
         GetiTensTabelaPrecoDuplicada();
         setPesquisaPedido(false);
         pesquisaPedido = false;
+        setTipoNegociacaoPedidoSelecionadoId(
+          Number(cabecalhoFilterId[0].tipoNegociacaoId)
+        );
+        setTipoNegociacaoPedidoSelecionado(
+          String(tiponegociacaoData?.descricao || '')
+        );
       } catch (error) {
         setLoading(false);
         console.log('Ocorreu um erro', error);
       }
     } else {
+      console.log("entrou pra testar")
+      const abrirViaListaNaoEnviado =
+        String(localStorage.getItem('@Portal/PedidoEmDigitacao') || '') ===
+        'true';
+      if (abrirViaListaNaoEnviado) {
+        await api
+          .get(`/api/CabecalhoPedidoVenda/${idPedidoSelecionado}`)
+          .then(async (resp) => {
+            const response = resp.data;
+            GetTipNeg(Number(codCliente));
+            if (
+              statusPedidoSelecionado == 'Não Enviado' ||
+              statusPedidoSelecionado == 'Rascunho' ||
+              statusPedidoSelecionado == 'Falhou'
+            ) {
+              setCabecalhoId(response?.id);
+              cabecalgoId = response?.id;
+              setnumPedido(response.palMPV);
+              numPedido = response.palMPV;
+              setDataPedidoId(response?.data);
+              dataPedidoId = response?.data;
+            } else {
+              setnumPedido(usuario.username + dataFormarPedido);
+              numPedido = usuario.username + dataFormarPedido;
+              NumeroNovoPedido();
+            }
+            setTipoNegocia(response?.tipoNegociacaoId);
+            tipoNegocia = response?.tipoNegociacaoId;
+            setObservacao(response?.observacao);
+            observacao = response?.observacao;
+            setCodEmpresa(String(response?.filial));
+            codEmpresa = String(response?.filial);
+            setFilialPedidoSelecionado(response?.filial);
+            filialPedidoSelecionado = response?.filial;
+            setParceiroPedidoSelecionadoId(response?.parceiroId);
+            parceiroPedidoSelecionadoId = response?.parceiroId;
+            setParceiroPedidoSelecionado(
+              String(localStorage.getItem('ClienteNome') || '')
+            );
+            setSomaTotal(response.valor);
+            somaTotal = response.valor;
+            setDataentrega(response?.dataEntrega.substring(0, 10));
+            dataEntrega = response?.dataEntrega.substring(0, 10);
+            GetTabelaPreco();
+            GetiTensTabelaPrecoDuplicada();
+            setPesquisaPedido(false);
+            pesquisaPedido = false;
+            setTipoNegociacaoPedidoSelecionadoId(
+              Number(response?.tipoNegociacao?.id)
+            );
+            setTipoNegociacaoPedidoSelecionado(
+              String(response?.tipoNegociacao?.descricao || '')
+            );
+            const itensResp = await api.get(
+              `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response?.id}`
+            );
+            const itensVindoGet: iItemPedidoVenda[] = itensResp?.data?.data ?? [];
+            setItensPedidoSelecionadoList(itensVindoGet);
+            itensPedidoSelecionadoList = itensVindoGet;
+          setItensPedidoSelecionado(itensVindoGet || []);
+          itensPedidoSelecionado = itensVindoGet || [];
+            const novosItensAPI: IItensArrayPedido[] = [];
+            itensVindoGet.forEach((item) => {
+              const novoItem: IItensArrayPedido = {
+                vendedorId: item.vendedorId,
+                palMPV: item.palMPV,
+                produtoId: item.produtoId,
+                descProduto: item.produto?.nome,
+                quant: item.quant,
+                valUnit: item.valUnit,
+                valTotal: item.valTotal,
+                unidade: item.produto?.tipoUnid,
+                produto: {
+                  nome: item.produto?.nome,
+                  conv: item.produto?.conv,
+                  aliIpi: item.produto?.aliIpi,
+                  tipoUnid: item.produto?.tipoUnid,
+                  tipoUnid2: item.produto?.tipoUnid2,
+                },
+              };
+              novosItensAPI.push(novoItem);
+            });
+            const novoArrayPedidoAPI: IItensArrayPedido[] = [...novosItensAPI];
+            setIArrayPedido(novoArrayPedidoAPI);
+            setIArrayPedidoValor(novoArrayPedidoAPI);
+            arrayPedidoValor = novoArrayPedidoAPI;
+            setItensDoPedido(novoArrayPedidoAPI.length);
+            itensDoPedido = novoArrayPedidoAPI.length;
+            console.log(
+              'Mobile via modal: arrayPedido preenchido',
+              novoArrayPedidoAPI.length,
+              'isMobile:',
+              isMobile
+            );
+            if (
+              statusPedidoSelecionado == 'Não Enviado' ||
+              statusPedidoSelecionado == 'Rascunho' ||
+              statusPedidoSelecionado == 'Falhou'
+            ) {
+              GetItensPedidoEdit();
+            } else {
+              GetItensPedidoEditDuplicate();
+            }
+            setShowMensageLoadingDup(false);
+          })
+          .catch(() => {
+            setShowMensageLoadingDup(false);
+          });
+        return;
+      }
       await api
         .get(`/api/CabecalhoPedidoVenda/${idPedidoSelecionado}`)
-        .then((response) => {
+        .then(async (response) => {
           console.log('pedido de venda a editar', response.data);
           GetTipNeg(Number(codCliente));
           if (
@@ -8929,6 +9103,13 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
           observacao = response.data?.observacao;
           setCodEmpresa(String(response.data?.filial));
           codEmpresa = String(response.data?.filial);
+          setFilialPedidoSelecionado(response.data?.filial);
+          filialPedidoSelecionado = response.data?.filial;
+          setParceiroPedidoSelecionadoId(response.data.parceiroId);
+          parceiroPedidoSelecionadoId = response.data.parceiroId;
+          setParceiroPedidoSelecionado(
+            String(localStorage.getItem('ClienteNome') || '')
+          );
           setSomaTotal(response.data.valor);
           somaTotal = response.data.valor;
           console.log('data atual 2', response.data?.dataEntrega);
@@ -8939,9 +9120,67 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
           GetiTensTabelaPrecoDuplicada();
           setPesquisaPedido(false);
           pesquisaPedido = false;
+          setTipoNegociacaoPedidoSelecionadoId(
+            Number(response.data?.tipoNegociacao?.id)
+          );
+          setTipoNegociacaoPedidoSelecionado(
+            String(response.data?.tipoNegociacao?.descricao || '')
+          );
+          const itensResp = await api.get(
+            `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response.data?.id}`
+          );
+          const itensVindoGet: iItemPedidoVenda[] = itensResp?.data?.data ?? [];
+          setItensPedidoSelecionadoList(itensVindoGet);
+          itensPedidoSelecionadoList = itensVindoGet;
+          setItensPedidoSelecionado(itensVindoGet || []);
+          itensPedidoSelecionado = itensVindoGet || [];
+          const novosItensAPI: IItensArrayPedido[] = [];
+          itensVindoGet.forEach((item) => {
+            const novoItem: IItensArrayPedido = {
+              vendedorId: item.vendedorId,
+              palMPV: item.palMPV,
+              produtoId: item.produtoId,
+              descProduto: item.produto?.nome,
+              quant: item.quant,
+              valUnit: item.valUnit,
+              valTotal: item.valTotal,
+              unidade: item.produto?.tipoUnid,
+              produto: {
+                nome: item.produto?.nome,
+                conv: item.produto?.conv,
+                aliIpi: item.produto?.aliIpi,
+                tipoUnid: item.produto?.tipoUnid,
+                tipoUnid2: item.produto?.tipoUnid2,
+              },
+            };
+            novosItensAPI.push(novoItem);
+          });
+          const novoArrayPedidoAPI: IItensArrayPedido[] = [...novosItensAPI];
+          setIArrayPedido(novoArrayPedidoAPI);
+          setIArrayPedidoValor(novoArrayPedidoAPI);
+          arrayPedidoValor = novoArrayPedidoAPI;
+          setItensDoPedido(novoArrayPedidoAPI.length);
+          itensDoPedido = novoArrayPedidoAPI.length;
+          console.log(
+            'Mobile online padrão: arrayPedido preenchido',
+            novoArrayPedidoAPI.length,
+            'isMobile:',
+            isMobile
+          );
+          if (
+            statusPedidoSelecionado == 'Não Enviado' ||
+            statusPedidoSelecionado == 'Rascunho' ||
+            statusPedidoSelecionado == 'Falhou'
+          ) {
+            GetItensPedidoEdit();
+          } else {
+            GetItensPedidoEditDuplicate();
+          }
+          setShowMensageLoadingDup(false);
         })
         .catch((error) => {
           console.log('Ocorreu um erro');
+          setShowMensageLoadingDup(false);
         });
     }
   }
@@ -8950,6 +9189,44 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
 
   function EditarPedidoPendente() {
     window.scrollTo(0, 0);
+    
+    try {
+      console.log('entrou pendente 03')
+      const clienteIdLS = JSON.parse(
+        localStorage.getItem('ClienteEscolhido') || '0'
+      );
+      const clienteNomeLS = String(
+        localStorage.getItem('ClienteNome') || ''
+      );
+      const filialLS = String(localStorage.getItem('PedidoInfoFilial') || '');
+      const pedidoIdLS = Number(
+        localStorage.getItem('PedidoSelecionadoId') || '0'
+      );
+      const palmpvLS = String(
+        localStorage.getItem('PedidoSelecionadoPALMPV') || ''
+      );
+      const tipoNegLS = Number(
+        localStorage.getItem('PedidoInfoTipoNegociacaoId') || '0'
+      );
+      setCodCliente(String(clienteIdLS));
+      codCliente = String(clienteIdLS);
+      setParceiroPedidoSelecionado(clienteNomeLS);
+      setFilialPedidoSelecionado(filialLS);
+      setCodEmpresa(filialLS);
+      codEmpresa = filialLS;
+      if (!idPedidoSelecionado || idPedidoSelecionado == 0) {
+        setIdPedidoSelecionado(pedidoIdLS);
+        idPedidoSelecionado = pedidoIdLS;
+      }
+      if (!palMPVEscolhido || palMPVEscolhido == '') {
+        setpalMPVEscolhido(palmpvLS);
+        palMPVEscolhido = palmpvLS;
+      }
+      if (tipoNegLS > 0) {
+        setTipoNegociacaoPedidoSelecionadoId(tipoNegLS);
+      }
+      console.log('entrou pendente 0333')
+    } catch {}
     setEditando(true);
     editando = true;
     setEditandoRascunho(true);
@@ -8958,73 +9235,333 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
     GetPedidoEditar();
   }
   async function GetPedidoEditar() {
-    console.log('codigo Clientes', codCliente);
+    console.log("entrou pra editar o pedido")
     const vendedor = Number(usuario.username);
     if (isMobile) {
-      try {
-        const db = await openDB<PgamobileDB>('pgamobile', versao);
-        const transaction = db.transaction(
-          ['cabecalhoPedidoVenda', 'tipoNegociacao', 'parceiro'],
-          'readonly'
-        );
-        const store = transaction.objectStore('cabecalhoPedidoVenda');
-        const parceiroStore = transaction.objectStore('parceiro');
-        const tipoNegociacaoStore = transaction.objectStore('tipoNegociacao');
-        const cabecalho = await store.getAll();
-
-        const cabecalhoFilterId: ICabecalho2[] = cabecalho.filter(
-          (item) => item.id == idPedidoSelecionado
-        );
-        GetTipNeg(Number(codCliente));
-        if (
-          statusPedidoSelecionado == 'Não Enviado' ||
-          statusPedidoSelecionado == 'Rascunho' ||
-          statusPedidoSelecionado == 'Falhou'
-        ) {
-          setCabecalhoId(cabecalhoFilterId[0].id);
-          cabecalgoId = cabecalhoFilterId[0].id;
-          setnumPedido(cabecalhoFilterId[0].palMPV);
-          numPedido = cabecalhoFilterId[0].palMPV;
-          setDataPedidoId(cabecalhoFilterId[0].data);
-          dataPedidoId = cabecalhoFilterId[0].data;
-        } else {
-          setnumPedido(usuario.username + dataFormarPedido);
-          numPedido = usuario.username + dataFormarPedido;
-          NumeroNovoPedido();
+      const abrirViaListaNaoEnviado =
+        String(localStorage.getItem('@Portal/PedidoEmDigitacao') || '') ===
+        'true';
+      console.log(
+        'GetPedidoEditar mobile: abrirViaListaNaoEnviado',
+        abrirViaListaNaoEnviado,
+        'isOnline',
+        isOnline,
+        'idPedidoSelecionado',
+        idPedidoSelecionado
+      );
+      if (abrirViaListaNaoEnviado) {
+        try {
+          console.log(
+            'Mobile via modal: iniciando GET cabecalho',
+            idPedidoSelecionado
+          );
+          const resp = await api.get(
+            `/api/CabecalhoPedidoVenda/${idPedidoSelecionado}`
+          );
+          const response = resp.data;
+          console.log('Mobile via modal: cabecalho OK', response?.id);
+          GetTipNeg(Number(codCliente));
+          if (
+            statusPedidoSelecionado == 'Não Enviado' ||
+            statusPedidoSelecionado == 'Rascunho' ||
+            statusPedidoSelecionado == 'Falhou'
+          ) {
+            setCabecalhoId(response?.id);
+            cabecalgoId = response?.id;
+            setnumPedido(response.palMPV);
+            numPedido = response.palMPV;
+            setDataPedidoId(response?.data);
+            dataPedidoId = response?.data;
+          } else {
+            setnumPedido(usuario.username + dataFormarPedido);
+            numPedido = usuario.username + dataFormarPedido;
+            NumeroNovoPedido();
+          }
+          setTipoNegocia(response?.tipoNegociacaoId);
+          tipoNegocia = response?.tipoNegociacaoId;
+          setObservacao(response?.observacao);
+          observacao = response?.observacao;
+          setCodEmpresa(String(response?.filial));
+          codEmpresa = String(response?.filial);
+          setFilialPedidoSelecionado(response?.filial);
+          filialPedidoSelecionado = response?.filial;
+          setParceiroPedidoSelecionadoId(response?.parceiroId);
+          parceiroPedidoSelecionadoId = response?.parceiroId;
+          setParceiroPedidoSelecionado(
+            String(localStorage.getItem('ClienteNome') || '')
+          );
+          setSomaTotal(response.valor);
+          somaTotal = response.valor;
+          setDataentrega(response?.dataEntrega.substring(0, 10));
+          dataEntrega = response?.dataEntrega.substring(0, 10);
+          GetTabelaPreco();
+          GetiTensTabelaPrecoDuplicada();
+          setPesquisaPedido(false);
+          pesquisaPedido = false;
+          const itensResp = await api.get(
+            `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response?.id}`
+          );
+          const itensVindoGet: iItemPedidoVenda[] = itensResp?.data?.data ?? [];
+          console.log(
+            'Mobile via modal: itens da API',
+            Array.isArray(itensVindoGet) ? itensVindoGet.length : 0
+          );
+          let itensUsar: iItemPedidoVenda[] = itensVindoGet;
+          if ((Array.isArray(itensVindoGet) ? itensVindoGet.length : 0) === 0) {
+            try {
+              const itensResp2 = await api.get(
+                `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response?.palMPV}`
+              );
+              const itensVindoGet2: iItemPedidoVenda[] =
+                itensResp2?.data?.data ?? [];
+              console.log(
+                'Mobile via modal: fallback itens por palMPV',
+                Array.isArray(itensVindoGet2) ? itensVindoGet2.length : 0
+              );
+              itensUsar = itensVindoGet2;
+            } catch {}
+          }
+          setItensPedidoSelecionadoList(itensUsar);
+          itensPedidoSelecionadoList = itensUsar;
+          setItensPedidoSelecionado(itensUsar || []);
+          itensPedidoSelecionado = itensUsar || [];
+          const novosItensAPI: IItensArrayPedido[] = [];
+          itensUsar.forEach((item) => {
+            const novoItem: IItensArrayPedido = {
+              vendedorId: item.vendedorId,
+              palMPV: item.palMPV,
+              produtoId: item.produtoId,
+              descProduto: item.produto?.nome,
+              quant: item.quant,
+              valUnit: item.valUnit,
+              valTotal: item.valTotal,
+              unidade: item.produto?.tipoUnid,
+              produto: {
+                nome: item.produto?.nome,
+                conv: item.produto?.conv,
+                aliIpi: item.produto?.aliIpi,
+                tipoUnid: item.produto?.tipoUnid,
+                tipoUnid2: item.produto?.tipoUnid2,
+              },
+            };
+            novosItensAPI.push(novoItem);
+          });
+          const novoArrayPedidoAPI: IItensArrayPedido[] = [...novosItensAPI];
+          setIArrayPedido(novoArrayPedidoAPI);
+          setIArrayPedidoValor(novoArrayPedidoAPI);
+          arrayPedidoValor = novoArrayPedidoAPI;
+          setItensDoPedido(novoArrayPedidoAPI.length);
+          itensDoPedido = novoArrayPedidoAPI.length;
+          console.log(
+            'Mobile via modal: arrayPedido preenchido',
+            novoArrayPedidoAPI.length,
+            'isMobile:',
+            isMobile
+          );
+          if (
+            statusPedidoSelecionado == 'Não Enviado' ||
+            statusPedidoSelecionado == 'Rascunho' ||
+            statusPedidoSelecionado == 'Falhou'
+          ) {
+            GetItensPedidoEdit();
+          } else {
+            GetItensPedidoEditDuplicate();
+          }
+          setShowMensageLoadingDup(false);
+          return;
+        } catch {
+          setShowMensageLoadingDup(false);
         }
-        const parceiroData = await parceiroStore.get(Number(codCliente));
-        const tiponegociacaoData = await tipoNegociacaoStore.get(
-          Number(parceiroData?.tipoNegociacao)
-        );
+      }
+      if (!isOnline) {
+        try {
+          const db = await openDB<PgamobileDB>('pgamobile', versao);
+          const transaction = db.transaction(
+            ['cabecalhoPedidoVenda', 'tipoNegociacao', 'parceiro'],
+            'readonly'
+          );
+          const store = transaction.objectStore('cabecalhoPedidoVenda');
+          const parceiroStore = transaction.objectStore('parceiro');
+          const tipoNegociacaoStore = transaction.objectStore('tipoNegociacao');
+          const cabecalho = await store.getAll();
 
-        setTipoNegocia(String(cabecalhoFilterId[0].tipoNegociacaoId));
-        tipoNegocia = String(cabecalhoFilterId[0].tipoNegociacaoId);
-        setObservacao(cabecalhoFilterId[0].observacao);
-        observacao = cabecalhoFilterId[0].observacao;
-        setCodEmpresa(String(cabecalhoFilterId[0].filial));
-        codEmpresa = String(cabecalhoFilterId[0].filial);
-        setSomaTotal(cabecalhoFilterId[0].valor);
-        somaTotal = cabecalhoFilterId[0].valor;
-        console.log('data atual 2', cabecalhoFilterId[0].dataEntrega);
-        console.log('data pedido', cabecalhoFilterId[0].data);
-        setDataentrega(cabecalhoFilterId[0].dataEntrega.substring(0, 10));
-        dataEntrega = cabecalhoFilterId[0].dataEntrega.substring(0, 10);
-        GetTabelaPreco();
-        GetiTensTabelaPrecoDuplicada();
-        setPesquisaPedido(false);
-        pesquisaPedido = false;
-        if (
-          statusPedidoSelecionado == 'Não Enviado' ||
-          statusPedidoSelecionado == 'Rascunho' ||
-          statusPedidoSelecionado == 'Falhou'
-        ) {
-          GetItensPedidoEdit();
-        } else {
-          GetItensPedidoEditDuplicate();
+          const cabecalhoFilterId: ICabecalho2[] = cabecalho.filter(
+            (item) => item.id == idPedidoSelecionado
+          );
+          GetTipNeg(Number(codCliente));
+          if (
+            statusPedidoSelecionado == 'Não Enviado' ||
+            statusPedidoSelecionado == 'Rascunho' ||
+            statusPedidoSelecionado == 'Falhou'
+          ) {
+            setCabecalhoId(cabecalhoFilterId[0].id);
+            cabecalgoId = cabecalhoFilterId[0].id;
+            setnumPedido(cabecalhoFilterId[0].palMPV);
+            numPedido = cabecalhoFilterId[0].palMPV;
+            setDataPedidoId(cabecalhoFilterId[0].data);
+            dataPedidoId = cabecalhoFilterId[0].data;
+          } else {
+            setnumPedido(usuario.username + dataFormarPedido);
+            numPedido = usuario.username + dataFormarPedido;
+            NumeroNovoPedido();
+          }
+          const parceiroData = await parceiroStore.get(Number(codCliente));
+          const tiponegociacaoData = await tipoNegociacaoStore.get(
+            Number(parceiroData?.tipoNegociacao)
+          );
+
+          setTipoNegocia(String(cabecalhoFilterId[0].tipoNegociacaoId));
+          tipoNegocia = String(cabecalhoFilterId[0].tipoNegociacaoId);
+          setObservacao(cabecalhoFilterId[0].observacao);
+          observacao = cabecalhoFilterId[0].observacao;
+          setCodEmpresa(String(cabecalhoFilterId[0].filial));
+          codEmpresa = String(cabecalhoFilterId[0].filial);
+          setSomaTotal(cabecalhoFilterId[0].valor);
+          somaTotal = cabecalhoFilterId[0].valor;
+          console.log('data atual 2', cabecalhoFilterId[0].dataEntrega);
+          console.log('data pedido', cabecalhoFilterId[0].data);
+          setDataentrega(cabecalhoFilterId[0].dataEntrega.substring(0, 10));
+          dataEntrega = cabecalhoFilterId[0].dataEntrega.substring(0, 10);
+          GetTabelaPreco();
+          GetiTensTabelaPrecoDuplicada();
+          setPesquisaPedido(false);
+          pesquisaPedido = false;
+          if (
+            statusPedidoSelecionado == 'Não Enviado' ||
+            statusPedidoSelecionado == 'Rascunho' ||
+            statusPedidoSelecionado == 'Falhou'
+          ) {
+            GetItensPedidoEdit();
+          } else {
+            GetItensPedidoEditDuplicate();
+          }
+        } catch (error) {
+          setLoading(false);
+          console.log('Ocorreu um erro', error);
         }
-      } catch (error) {
-        setLoading(false);
-        console.log('Ocorreu um erro', error);
+      } else {
+        console.log(
+          'Mobile online padrão: iniciando GET cabecalho',
+          idPedidoSelecionado
+        );
+        await api
+          .get(`/api/CabecalhoPedidoVenda/${idPedidoSelecionado}`)
+          .then(async (resp) => {
+            const response = resp.data;
+            console.log('Mobile online padrão: cabecalho OK', response?.id);
+            GetTipNeg(Number(codCliente));
+            if (
+              statusPedidoSelecionado == 'Não Enviado' ||
+              statusPedidoSelecionado == 'Rascunho' ||
+              statusPedidoSelecionado == 'Falhou'
+            ) {
+              setCabecalhoId(response?.id);
+              cabecalgoId = response?.id;
+              setnumPedido(response.palMPV);
+              numPedido = response.palMPV;
+              setDataPedidoId(response?.data);
+              dataPedidoId = response?.data;
+            } else {
+              setnumPedido(usuario.username + dataFormarPedido);
+              numPedido = usuario.username + dataFormarPedido;
+              NumeroNovoPedido();
+            }
+            setTipoNegocia(response?.tipoNegociacaoId);
+            tipoNegocia = response?.tipoNegociacaoId;
+            setObservacao(response?.observacao);
+            observacao = response?.observacao;
+            setCodEmpresa(String(response?.filial));
+            codEmpresa = String(response?.filial);
+            setFilialPedidoSelecionado(response?.filial);
+            filialPedidoSelecionado = response?.filial;
+            setParceiroPedidoSelecionadoId(response?.parceiroId);
+            parceiroPedidoSelecionadoId = response?.parceiroId;
+            setParceiroPedidoSelecionado(
+              String(localStorage.getItem('ClienteNome') || '')
+            );
+            setSomaTotal(response.valor);
+            somaTotal = response.valor;
+            setDataentrega(response?.dataEntrega.substring(0, 10));
+            dataEntrega = response?.dataEntrega.substring(0, 10);
+            GetTabelaPreco();
+            GetiTensTabelaPrecoDuplicada();
+            setPesquisaPedido(false);
+            pesquisaPedido = false;
+            const itensResp = await api.get(
+              `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response?.id}`
+            );
+            const itensVindoGet: iItemPedidoVenda[] = itensResp?.data?.data ?? [];
+            console.log(
+              'Mobile online padrão: itens da API',
+              Array.isArray(itensVindoGet) ? itensVindoGet.length : 0
+            );
+            let itensUsar: iItemPedidoVenda[] = itensVindoGet;
+            if ((Array.isArray(itensVindoGet) ? itensVindoGet.length : 0) === 0) {
+              try {
+                const itensResp2 = await api.get(
+                  `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${response?.palMPV}`
+                );
+                const itensVindoGet2: iItemPedidoVenda[] =
+                  itensResp2?.data?.data ?? [];
+                console.log(
+                  'Mobile online padrão: fallback itens por palMPV',
+                  Array.isArray(itensVindoGet2) ? itensVindoGet2.length : 0
+                );
+                itensUsar = itensVindoGet2;
+              } catch {}
+            }
+            setItensPedidoSelecionadoList(itensUsar);
+            itensPedidoSelecionadoList = itensUsar;
+            setItensPedidoSelecionado(itensUsar || []);
+            itensPedidoSelecionado = itensUsar || [];
+            const novosItensAPI: IItensArrayPedido[] = [];
+            itensUsar.forEach((item) => {
+              const novoItem: IItensArrayPedido = {
+                vendedorId: item.vendedorId,
+                palMPV: item.palMPV,
+                produtoId: item.produtoId,
+                descProduto: item.produto?.nome,
+                quant: item.quant,
+                valUnit: item.valUnit,
+                valTotal: item.valTotal,
+                unidade: item.produto?.tipoUnid,
+                produto: {
+                  nome: item.produto?.nome,
+                  conv: item.produto?.conv,
+                  aliIpi: item.produto?.aliIpi,
+                  tipoUnid: item.produto?.tipoUnid,
+                  tipoUnid2: item.produto?.tipoUnid2,
+                },
+              };
+              novosItensAPI.push(novoItem);
+            });
+            const novoArrayPedidoAPI: IItensArrayPedido[] = [...novosItensAPI];
+            setIArrayPedido(novoArrayPedidoAPI);
+            setIArrayPedidoValor(novoArrayPedidoAPI);
+            arrayPedidoValor = novoArrayPedidoAPI;
+            setItensDoPedido(novoArrayPedidoAPI.length);
+            itensDoPedido = novoArrayPedidoAPI.length;
+            console.log(
+              'Mobile online padrão: arrayPedido preenchido',
+              novoArrayPedidoAPI.length,
+              'isMobile:',
+              isMobile
+            );
+            if (
+              statusPedidoSelecionado == 'Não Enviado' ||
+              statusPedidoSelecionado == 'Rascunho' ||
+              statusPedidoSelecionado == 'Falhou'
+            ) {
+              GetItensPedidoEdit();
+            } else {
+              GetItensPedidoEditDuplicate();
+            }
+            setShowMensageLoadingDup(false);
+          })
+          .catch(() => {
+            setShowMensageLoadingDup(false);
+          });
+        return;
       }
     } else {
       await api
@@ -9208,6 +9745,71 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
     console.log('pedidoooPalm Cod', cod);
     const vendedor = Number(usuario.username);
     if (isMobile) {
+      const pedidoSelIdLS = Number(
+        localStorage.getItem('PedidoSelecionadoId') || '0'
+      );
+      const abrirViaListaNaoEnviado = String(
+        localStorage.getItem('@Portal/PedidoEmDigitacao') || ''
+      ) === 'true';
+      if (abrirViaListaNaoEnviado && pedidoSelIdLS > 0) {
+        try {
+          await api
+            .get(`/api/CabecalhoPedidoVenda/${pedidoSelIdLS}`)
+            .then(async (response) => {
+              setPedidoSelecao(response.data);
+              setCabecalhoPedido(response.data);
+              pedidoSelecao = response.data;
+              setIdPedidoSelecionado(response.data?.id);
+              idPedidoSelecionado = response.data?.id;
+              setFilialPedidoSelecionado(response.data?.filial);
+              filialPedidoSelecionado = response.data?.filial;
+              setTipPed(response.data?.tipPed);
+              tipPed = response.data?.tipPed;
+              settipPedSelecionado(response.data?.tipPed);
+              tipPedSelecionado = response.data?.tipPed;
+              setDataEntregaPedidoSelecionado(response.data?.dataEntrega);
+              dataEntregaPedidoSelecionado = response.data?.dataEntrega;
+              setObservacaoPedidoSelecionado(response.data?.observacao);
+              observacaoPedidoSelecionado = response.data?.observacao;
+              setDataPedidoSelecionado(response.data?.data);
+              dataPedidoSelecionado = response.data?.data;
+              setNumeroPedidoSelecionado(response.data.palMPV);
+              numeroPedidoSelecionado = response.data.palMPV;
+              setNumeroPedidoSankhya(response.data.pedido);
+              numeroPedidoSankhya = response.data.pedido;
+              setStatusPedidoSelecionado(response.data.status);
+              statusPedidoSelecionado = response.data.status;
+              setParceiroPedidoSelecionadoId(response.data.parceiroId);
+              parceiroPedidoSelecionadoId = response.data.parceiroId;
+              setTipoNegociacaoPedidoSelecionadoId(
+                response.data?.tipoNegociacao.id
+              );
+              tipoNegociacaoPedidoSelecionadoId =
+                response.data?.tipoNegociacao.id;
+              setTipoNegociacaoPedidoSelecionado(
+                response.data?.tipoNegociacao.descricao
+              );
+              tipoNegociacaoPedidoSelecionado =
+                response.data?.tipoNegociacao.descricao;
+              setValorPedidoSelecionado(response.data.valor);
+              valorPedidoSelecionado = response.data.valor;
+              setSucess(50);
+              sucess = 50;
+              setpalMPVEscolhido(response.data.palMPV);
+              palMPVEscolhido = response.data.palMPV;
+              await GetitensPedidoVendaIdLista();
+              setLoading(false);
+              window.scrollTo(0, 0);
+            })
+            .catch(() => {
+              setLoading(false);
+            });
+          return;
+        } catch {
+          setLoading(false);
+          return;
+        }
+      }
       try {
         const db = await openDB<PgamobileDB>('pgamobile', versao);
         const transaction = db.transaction(
@@ -9573,17 +10175,90 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
 
     const vendedor = Number(usuario.username);
     if (isMobile) {
+      const pedidoSelIdLS = Number(
+        localStorage.getItem('PedidoSelecionadoId') || '0'
+      );
+      const abrirViaListaNaoEnviado = String(
+        localStorage.getItem('@Portal/PedidoEmDigitacao') || ''
+      ) === 'true';
+      if (abrirViaListaNaoEnviado && pedidoSelIdLS > 0) {
+        try {
+          const resp = await api.get(
+            `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${pedidoSelIdLS}`
+          );
+          let itensVindoGet: iItemPedidoVenda[] = resp?.data?.data ?? [];
+          if (!Array.isArray(itensVindoGet) || itensVindoGet.length === 0) {
+            const palmpvLS = String(
+              localStorage.getItem('PedidoSelecionadoPALMPV') || ''
+            ).trim();
+            const resp2 = await api.get(
+              `/api/ItemPedidoVenda/filter/pedidoId?pagina=1&totalpagina=999&pedidoId=${palmpvLS}`
+            );
+            itensVindoGet = resp2?.data?.data ?? [];
+          }
+          setSucess(100);
+          sucess = 100;
+          setItensPedidoSelecionadoList(itensVindoGet);
+          itensPedidoSelecionadoList = itensVindoGet;
+          setTotalPaginasItens(Math.ceil(itensVindoGet.length / 10));
+          totalPaginasItens = Math.ceil(itensVindoGet.length / 10);
+          setItensPedidoSelecionado(
+            itensVindoGet.slice(
+              (paginaItens - 1) * qtdePaginaItens,
+              paginaItens * qtdePaginaItens
+            ) || []
+          );
+          itensPedidoSelecionado =
+            itensVindoGet.slice(
+              (paginaItens - 1) * qtdePaginaItens,
+              paginaItens * qtdePaginaItens
+            ) || [];
+          let somaTotalIpiGet = 0;
+          itensVindoGet.forEach((item: any) => {
+            const valorCalculado = item?.produto?.aliIpi
+              ? item.valTotal + item.valTotal * (item.produto.aliIpi / 100)
+              : item.valTotal;
+            somaTotalIpiGet += valorCalculado;
+          });
+          setValorPedidoSelecionado(
+            itensVindoGet.reduce(
+              (accumulator: any, item: any) => accumulator + item.valTotal,
+              0
+            )
+          );
+          valorPedidoSelecionado = itensVindoGet.reduce(
+            (accumulator: any, item: any) => accumulator + item.valTotal,
+            0
+          );
+          setIpiEscolhido(somaTotalIpiGet);
+          IpiEscolhido = somaTotalIpiGet;
+          setShowMensageLoading(false);
+          if (modalList || abrirViaListaNaoEnviado) {
+            setShowlistaPedidosSelec(true);
+          }
+        } catch {
+          setLoading(false);
+          setShowMensageLoading(false);
+        }
+        return;
+      }
       try {
         const db = await openDB<PgamobileDB>('pgamobile', versao);
         const transaction = db.transaction('itemPedidoVenda', 'readonly');
         const store = transaction.objectStore('itemPedidoVenda');
         setSucess(100);
         sucess = 100;
-        const cabecalho = await store.getAll();
-
-        const itensVindoGet: iItemPedidoVenda[] = cabecalho.filter(
-          (item) => item.palMPV == palMPVEscolhido
-        );
+        const todosItens = await store.getAll();
+        const alvo = String(palMPVEscolhido).trim();
+        const itensVindoGet: iItemPedidoVenda[] = todosItens.filter((item: any) => {
+          const chave =
+            item?.palMPV ??
+            item?.palmpv ??
+            item?.pedidoId ??
+            item?.pedido ??
+            '';
+          return String(chave).trim() === alvo;
+        });
 
         console.log('itens vindo do get', itensVindoGet);
         setItensPedidoSelecionadoList(itensVindoGet);
@@ -9624,7 +10299,9 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
         setIpiEscolhido(somaTotalIpiGet);
         IpiEscolhido = somaTotalIpiGet;
         setShowMensageLoading(false);
-        modallista();
+        if (modalList || abrirViaListaNaoEnviado) {
+          setShowlistaPedidosSelec(true);
+        }
       } catch (error) {
         setLoading(false);
         console.log('Ocorreu um erro', error);
@@ -9677,7 +10354,9 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
           setIpiEscolhido(somaTotalIpiGet);
           IpiEscolhido = somaTotalIpiGet;
           setShowMensageLoading(false);
-          setShowlistaPedidosSelec(true);
+          if (modalList) {
+            setShowlistaPedidosSelec(true);
+          }
         })
         .catch((error) => {
           setLoading(false);
@@ -11115,6 +11794,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                                     );
                                     setmodalList2(false);
                                     modalList2 = false;
+                                    //EditarPedidoPendente();
                                     EditarPedidoPendente03Ultimo();
                                   }}
                                 >
@@ -11808,14 +12488,32 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                                     }}
                                   >
                                     {isMobile
-                                      ? OptinosEmpresa?.map((empresa) => (
-                                          <option
-                                            key={empresa.value}
-                                            value={empresa.value}
-                                          >
-                                            {empresa.label}
-                                          </option>
-                                        ))
+                                      ? (
+                                          <>
+                                            {OptinosEmpresa?.map((empresa) => (
+                                              <option
+                                                key={empresa.value}
+                                                value={empresa.value}
+                                              >
+                                                {empresa.label}
+                                              </option>
+                                            ))}
+                                            {!OptinosEmpresa?.some(
+                                              (item) =>
+                                                String(item?.value) === String(codEmpresa)
+                                            ) && (
+                                              <option key={`fallback-${codEmpresa}`} value={String(codEmpresa)}>
+                                                {String(codEmpresa) === '1'
+                                                  ? 'Indústria'
+                                                  : String(codEmpresa) === '2'
+                                                  ? 'Distribuidora'
+                                                  : String(codEmpresa) === '3'
+                                                  ? 'Distrib. - SP'
+                                                  : ''}
+                                              </option>
+                                            )}
+                                          </>
+                                        )
                                       : (
                                           <>
                                             {tipoEmpresaSelect?.map((empresa) => (
@@ -11859,14 +12557,32 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                                     }}
                                   >
                                     {isMobile
-                                      ? OptinosEmpresa?.map((empresa) => (
-                                          <option
-                                            key={empresa.value}
-                                            value={empresa.value}
-                                          >
-                                            {empresa.label}
-                                          </option>
-                                        ))
+                                      ? (
+                                          <>
+                                            {OptinosEmpresa?.map((empresa) => (
+                                              <option
+                                                key={empresa.value}
+                                                value={empresa.value}
+                                              >
+                                                {empresa.label}
+                                              </option>
+                                            ))}
+                                            {!OptinosEmpresa?.some(
+                                              (item) =>
+                                                String(item?.value) === String(codEmpresa)
+                                            ) && (
+                                              <option key={`fallback-${codEmpresa}`} value={String(codEmpresa)}>
+                                                {String(codEmpresa) === '1'
+                                                  ? 'Indústria'
+                                                  : String(codEmpresa) === '2'
+                                                  ? 'Distribuidora'
+                                                  : String(codEmpresa) === '3'
+                                                  ? 'Distrib. - SP'
+                                                  : ''}
+                                              </option>
+                                            )}
+                                          </>
+                                        )
                                       : (
                                           <>
                                             {tipoEmpresaSelect?.map((empresa) => (
@@ -11923,7 +12639,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                                     }}
                                   >
                                     {OptinosNegocia.map((tipo) => (
-                                      <option value={tipo.value}>
+                                      <option key={String(tipo.value)} value={tipo.value}>
                                         {tipo.label}
                                       </option>
                                     ))}
@@ -13041,7 +13757,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                                         <>
                                           <th className="th2 nome-grupo paddingPedido">
                                             <h1 style={{ marginLeft: 4 }}>
-                                              LISTA DE PRODUTOS ESCOLHIDOS
+                                              LISTA DE PRODUTOS ESCOLHIDOSs
                                             </h1>
                                           </th>
                                         </>
@@ -14397,6 +15113,7 @@ WHERE PRO.CODPROD <> 0 AND PRO.USOPROD IN ('V','R')`;
                           modalList = false;
                           handleCloselistaPedidosSelec();
                           handleCloselistaPedidos();
+                          console.log('entrou pendente 1234')
                           EditarPedidoPendente();
                         }}
                       >

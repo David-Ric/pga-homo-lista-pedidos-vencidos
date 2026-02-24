@@ -194,6 +194,9 @@ export default function AreaColaborador() {
   const [listaPendEnvio, setListaPendEnvio] = useState<any[]>([]);
   let [paginaPendEnvio, setPaginaPendEnvio] = useState(1);
   let [totalPaginasPendEnvio, setTotalPaginasPendEnvio] = useState(0);
+  const [parceiroDocs, setParceiroDocs] = useState<{
+    [key: string]: { nome: string; cnpj: string }
+  }>({});
   const [qtdePaginaPendEnvio, setQtdePaginaPendEnvio] = useState(9999);
 
   useEffect(() => {
@@ -371,6 +374,30 @@ export default function AreaColaborador() {
       const paginated = itensNaoEnviados.slice(startIndex, endIndex);
       setListaPendEnvio(paginated);
       setTotalPaginasPendEnvio(Math.max(1, Math.ceil(itensNaoEnviados.length / pageSizeFront)));
+      try {
+        const ids = Array.from(
+          new Set(
+            paginated
+              .map((x: any) => x?.parceiroId)
+              .filter((x: any) => x !== undefined && x !== null)
+          )
+        );
+        const docsMap: {
+          [key: string]: { nome: string; cnpj: string };
+        } = {};
+        await Promise.all(
+          ids.map(async (id: any) => {
+            try {
+              const r = await api.get(`/api/Parceiro/${id}`);
+              docsMap[String(id)] = {
+                nome: String(r?.data?.nome ?? ''),
+                cnpj: String(r?.data?.cnpj_Cpf ?? ''),
+              };
+            } catch {}
+          })
+        );
+        setParceiroDocs(docsMap);
+      } catch {}
       setShowListaPendEnvio(true);
     } catch {
       setShowListaPendEnvio(true);
@@ -3466,8 +3493,66 @@ ORDER BY 1,3`;
                         {listaPendEnvio?.length > 0 ? (
                           <>
                             {listaPendEnvio?.map((item: any, index: number) => (
+                              <>
                               <tr
                                 key={index}
+                                onClick={() => {
+                                  setShowListaPendEnvio(false);
+                                  try {
+                                    localStorage.setItem(
+                                      'ClienteEscolhido',
+                                      String(item?.parceiroId ?? '0')
+                                    );
+                                    localStorage.setItem(
+                                      'ClienteNome',
+                                      String(item?.parceiroNome ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoSelecionadoId',
+                                      String(item?.id ?? '0')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoSelecionadoPALMPV',
+                                      String(item?.palMPV ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoInfoFilial',
+                                      String(item?.filial ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoInfoTipoNegociacaoId',
+                                      String(item?.tipoNegociacaoId ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoInfoTipPed',
+                                      String(item?.tipPed ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      'PedidoInfoObservacao',
+                                      String(item?.observacao ?? '')
+                                    );
+                                    localStorage.setItem(
+                                      '@Portal/PedidoEmDigitacao',
+                                      'true'
+                                    );
+                                  } catch {}
+                                  history('/pedido_vendas');
+                                }}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                <td colSpan={4} className="bg-primary text-white">
+                                  {String(item?.parceiroId ?? '')}
+                                  {' - '}
+                                  {String(
+                                    item?.parceiroNome ??
+                                      parceiroDocs[String(item?.parceiroId)]?.nome ??
+                                      ''
+                                  )}
+                                  {' - '}
+                                  {String(parceiroDocs[String(item?.parceiroId)]?.cnpj ?? '')}
+                                </td>
+                              </tr>
+                              <tr
                                 onClick={() => {
                                   setShowListaPendEnvio(false);
                                   try {
@@ -3539,6 +3624,7 @@ ORDER BY 1,3`;
                                   <h2 className="textNEnviado2">A Enviar</h2>
                                 </td>
                               </tr>
+                              </>
                             ))}
                           </>
                         ) : (
