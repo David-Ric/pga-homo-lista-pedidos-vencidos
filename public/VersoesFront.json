@@ -481,14 +481,16 @@
   {
     "id": 58,
     "Versão": "1.1.049",
-    "AtualizadoEm": "13/02/2026",
-    "Implementações Realizadas": [],
-    "Correções Realizadas": [
-      "Correção da visualização do relatorio detalhado Vendas x meta dos consultores(Acompanhamento de vendas)", 
-      "melhoria na busca do stastus online/offline, agora a cada 5 minutos é verificado o status da conexão e atualizado o status no header do app",
-      "Na tela de pedido, clientes com origem no CE nao apliam IPI",
+    "AtualizadoEm": "02/03/2026",
+    "Implementações Realizadas": [
+      "Na tela de pedido, clientes com origem no CE nao apliam IPI - CHAMADO:2601230026",
       "Preenchendo natureza padrão ao selecionar a cond. pgto.",
-      "Lista de pedidos não enviados na home"
+      "Lista de pedidos não enviados na home - CHAMADO:2601230026"
+    ],
+    "Correções Realizadas": [
+      "Correção da visualização do relatorio detalhado Vendas x meta dos consultores(Acompanhamento de vendas) - CHAMADO:2601230015", 
+      "Melhoria na busca do stastus online/offline, agora a cada 5 minutos é verificado o status da conexão e atualizado o status no header do app",
+      "Ajustes nas buscas das metas filtrando por empresa != de 6(hanova) - CHAMADO:2512190006"
     ]
   }
 ]

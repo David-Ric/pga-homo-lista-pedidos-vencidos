@@ -346,6 +346,7 @@ export default function Dashboard() {
                     FROM TGFMET (NOLOCK)
                     WHERE YEAR(DTREF) = YEAR(GETDATE())
                     AND MONTH(DTREF) = MONTH(GETDATE())
+                    AND CODEMP <> 6
                     GROUP BY MONTH(DTREF)
                   ) MET 
                   LEFT JOIN ( 
@@ -451,6 +452,7 @@ export default function Dashboard() {
                     FROM TGFMET (NOLOCK)
                     WHERE YEAR(DTREF) = YEAR(GETDATE())
                     AND MONTH(DTREF) = MONTH(GETDATE())
+                    AND CODEMP <> 6
                     GROUP BY MONTH(DTREF)
                   ) MET 
                   LEFT JOIN ( 
@@ -643,6 +645,7 @@ export default function Dashboard() {
                     FROM TGFMET (NOLOCK)
                     WHERE YEAR(DTREF) = YEAR(GETDATE())
                     AND MONTH(DTREF) = MONTH(GETDATE())
+                    AND CODEMP <> 6
                     AND CODVEND = ${codVen}
                     GROUP BY MONTH(DTREF)
                   ) MET 
@@ -786,6 +789,7 @@ export default function Dashboard() {
                       LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                       LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                       WHERE YEAR(MET.DTREF) = ${anoAtual}
+                      AND MET.CODEMP <> 6
                       AND (VDO.CODVEND = ${codVen2})
                       GROUP BY MONTH(MET.DTREF)
                   ) MET
@@ -799,9 +803,7 @@ export default function Dashboard() {
                   ORDER BY 1;`;
 
     await api
-      .post(
-        `/api/Sankhya/DadosDashSankhya?sql=SELECT%20MET.MES%20NMES%20%09%2C%20LEFT%28DATENAME%28MONTH%2C%20DATEADD%28MONTH%2C%20MET.MES%20-%201%2C%200%29%29%2C3%29%20MES%20%09%2C%20MET.VLRMET%20VLRMET%20%09%2C%20ISNULL%28VEN.VLRVEN%2C0%29%20VLRVEN%20%09%2C%20CASE%20WHEN%20MET.VLRMET%20%3E%20VEN.VLRVEN%20THEN%20%27RED%27%20ELSE%20CASE%20WHEN%20MET.VLRMET%20%3D%200%20THEN%20%27GREY%27%20ELSE%20%27GREEN%27%20END%20END%20COLOR%20%20FROM%20%28%20%09SELECT%20MONTH%28MET.DTREF%29%20MES%2C%20SUM%28MET.PREVREC%29%20VLRMET%20%09FROM%20TGFMET%20MET%20%28NOLOCK%29%20%09LEFT%20JOIN%20TGFVEN%20VDO%20%28NOLOCK%29%20ON%20VDO.CODVEND%20%3D%20MET.CODVEND%20%09LEFT%20JOIN%20TGFVEN%20GER%20%28NOLOCK%29%20ON%20GER.CODVEND%20%3D%20VDO.CODGER%20%09WHERE%20YEAR%28MET.DTREF%29%20%3D%20${anoAtual}%20%09AND%20%28VDO.CODVEND%20%3D%20${codVen2}%20%29%20%09GROUP%20BY%20MONTH%28MET.DTREF%29%20%29%20MET%20%20LEFT%20JOIN%20%28%20%20%09SELECT%20MES%2C%20%20SUM%28FIN%29%20VLRVEN%20%09FROM%20AD_VVENDAS_CLI%20VEN%20%09WHERE%20ANO%20%3D%20${anoAtual}%20%09AND%20%28VEN.CODVEND%20%3D%20${codVen2}%29%20%09GROUP%20BY%20MES%20%29%20VEN%20ON%20VEN.MES%20%3D%20MET.MES%20ORDER%20BY%201`
-      )
+      .post(`/api/Sankhya/DadosDashSankhya?sql=${encodeURIComponent(sql)}`)
       .then((response) => {
         console.log('vendas x metas', response);
         console.log('vendas x metas rows', response.data.responseBody.rows);

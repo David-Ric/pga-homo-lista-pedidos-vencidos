@@ -405,6 +405,7 @@ setLoading(true)
       FROM TGFMET (NOLOCK)
       WHERE YEAR(DTREF) = YEAR(GETDATE())
       AND MONTH(DTREF) = MONTH(GETDATE())
+      AND CODEMP <> 6
       GROUP BY MONTH(DTREF)
     ) MET
     LEFT JOIN (
@@ -678,6 +679,7 @@ setLoading(true)
      FROM TGFMET (NOLOCK)
      WHERE YEAR(DTREF) = YEAR(GETDATE())
      AND MONTH(DTREF) = MONTH(GETDATE())
+     AND CODEMP <> 6
      AND CODVEND = ${codVen}
      GROUP BY MONTH(DTREF)
    ) MET
@@ -1459,6 +1461,7 @@ FROM (
 	LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
 	WHERE YEAR(MET.DTREF) = ${AnoFilter}
 	AND VDO.CODGER = ${codGer}
+  AND MET.CODEMP <> 6 
 	GROUP BY MONTH(MET.DTREF)
 ) MET
 LEFT JOIN (
@@ -1539,6 +1542,7 @@ FROM (
 	WHERE YEAR(MET.DTREF) = ${AnoFilter}
 	AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
 	AND (VDO.CODGER = ${codGer} OR ${codGer} IS NULL)
+  AND MET.CODEMP <> 6 
 	GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
 ) MET
 FULL JOIN (
@@ -1627,6 +1631,7 @@ FROM (
 	WHERE YEAR(MET.DTREF) = ${AnoFilter}
 	AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
 	AND (VDO.CODGER = ${codGer} OR ${codGer} IS NULL)
+  AND MET.CODEMP <> 6 
 	GROUP BY VDO.CODGER, GER.APELIDO
 ) MET
 FULL JOIN (
@@ -1899,6 +1904,7 @@ setconsultorPesquisa(options);
       WHERE YEAR(MET.DTREF) = ${AnoFilter}
       AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
       AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
+      AND MET.CODEMP <> 6 
       GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
     ) MET
     FULL JOIN (
@@ -2058,6 +2064,7 @@ setconsultorPesquisa(options);
         LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
         LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
         WHERE YEAR(MET.DTREF) = ${AnoFilter}
+        AND MET.CODEMP <> 6 
         AND (VDO.CODGER = ${codGerente} OR ${codGerente} IS NULL )
         GROUP BY MONTH(MET.DTREF)
       ) MET
@@ -2204,6 +2211,7 @@ setconsultorPesquisa(options);
       LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
       LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
       WHERE YEAR(MET.DTREF) = ${AnoFilter}
+      AND MET.CODEMP <> 6 
       AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
       AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
       GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
@@ -2304,6 +2312,7 @@ setconsultorPesquisa(options);
       LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
       LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
       WHERE YEAR(MET.DTREF) = ${AnoFilter}
+      AND MET.CODEMP <> 6 
       AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
       AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
       GROUP BY VDO.CODGER, GER.APELIDO
@@ -2672,6 +2681,7 @@ FROM TGFMET (NOLOCK)
 WHERE YEAR(DTREF) = ${AnoFilter}
  AND MONTH(DTREF) >= ${mesAtual} - 4 AND MONTH(DTREF) <= ${mesAtual}
  AND CODVEND = ${codVend}
+ AND CODEMP <> 6 
 GROUP BY MONTH(DTREF)
 ) MET
 LEFT JOIN (

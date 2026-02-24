@@ -417,6 +417,7 @@ export default function Campanhas() {
                     FROM TGFMET (NOLOCK)
                     WHERE YEAR(DTREF) = YEAR(GETDATE())
                     AND MONTH(DTREF) = MONTH(GETDATE())
+                    AND CODEMP <> 6
                     GROUP BY MONTH(DTREF)
                   ) MET
                   LEFT JOIN (
@@ -685,6 +686,7 @@ export default function Campanhas() {
             FROM TGFMET (NOLOCK)
             WHERE YEAR(DTREF) = YEAR(GETDATE())
             AND MONTH(DTREF) = MONTH(GETDATE())
+            AND CODEMP <> 6
             AND CODVEND = ${codVen}
             GROUP BY MONTH(DTREF)
           ) MET
@@ -1909,6 +1911,7 @@ export default function Campanhas() {
                         LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                         LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                         WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                        AND MET.CODEMP <> 6 
                         AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
                         AND (VDO.CODGER = ${codGer} OR ${codGer} IS NULL)
                         GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
@@ -2004,6 +2007,7 @@ export default function Campanhas() {
                         LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                         LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                         WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                        AND MET.CODEMP <> 6 
                         AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
                         AND (VDO.CODGER = ${codGer} OR ${codGer} IS NULL)
                         GROUP BY VDO.CODGER, GER.APELIDO
@@ -2245,6 +2249,7 @@ export default function Campanhas() {
                             LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                             LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                             WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                            AND MET.CODEMP <> 6 
                             AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
                             AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
                             GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
@@ -2395,6 +2400,7 @@ export default function Campanhas() {
                       LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                       LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                       WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                      AND MET.CODEMP <> 6 
                       AND (VDO.CODGER = ${codGerente} OR ${codGerente} IS NULL )
                       GROUP BY MONTH(MET.DTREF)
                     ) MET
@@ -2530,6 +2536,7 @@ export default function Campanhas() {
                             LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                             LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                             WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                            AND MET.CODEMP <> 6 
                             AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
                             AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
                             GROUP BY VDO.CODGER, GER.APELIDO, MET.CODVEND, VDO.APELIDO
@@ -2632,6 +2639,7 @@ export default function Campanhas() {
                             LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
                             LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
                             WHERE YEAR(MET.DTREF) = ${AnoFilter}
+                            AND MET.CODEMP <> 6 
                             AND (MONTH(DTREF) = ${mesEscolhido} OR ${mesEscolhido} = 0)
                             AND (VDO.CODGER = ${codGerente} OR (${codGerente} IS NULL AND VDO.CODGER IN (14699, 14725, 14749, 14771)))
                             GROUP BY VDO.CODGER, GER.APELIDO
@@ -2976,6 +2984,7 @@ export default function Campanhas() {
                       WHERE YEAR(DTREF) = ${AnoFilter}
                       AND MONTH(DTREF) >= ${mesAtual} - 4 AND MONTH(DTREF) <= ${mesAtual}
                       AND CODVEND = ${codVend}
+                      AND CODEMP <> 6 
                       GROUP BY MONTH(DTREF)
                       ) MET
                       LEFT JOIN (

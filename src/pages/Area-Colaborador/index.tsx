@@ -552,6 +552,7 @@ FROM (
   LEFT JOIN TGFVEN VDO (NOLOCK) ON VDO.CODVEND = MET.CODVEND
   LEFT JOIN TGFVEN GER (NOLOCK) ON GER.CODVEND = VDO.CODGER
   WHERE YEAR(MET.DTREF) = ${anoAtual}
+  AND MET.CODEMP <> 6 
   AND (MONTH(DTREF) = ${numeroMesAtual} OR ${numeroMesAtual} = 0)
   AND (VDO.CODGER = ${codGer} OR ${codGer} IS NULL)
   GROUP BY VDO.CODGER, GER.APELIDO
@@ -831,6 +832,7 @@ ORDER BY 1,3`;
                           FROM TGFMET (NOLOCK)
                           WHERE YEAR(DTREF) = YEAR(GETDATE())
                           AND MONTH(DTREF) = MONTH(GETDATE())
+                          AND CODEMP <> 6
                           AND CODVEND = ${codVen}
                           GROUP BY MONTH(DTREF)
                         ) MET 
@@ -1149,6 +1151,7 @@ ORDER BY 1,3`;
                           FROM TGFMET (NOLOCK)
                           WHERE YEAR(DTREF) = YEAR(GETDATE())
                           AND MONTH(DTREF) = MONTH(GETDATE())
+                          AND CODEMP <> 6
                           GROUP BY MONTH(DTREF)
                         ) MET 
                         LEFT JOIN ( 
@@ -1334,6 +1337,7 @@ ORDER BY 1,3`;
         SELECT MONTH(DTREF) MES, SUM(PREVREC) VLRMET
         FROM TGFMET (NOLOCK)
         WHERE YEAR(DTREF) = YEAR(GETDATE())
+        AND CODEMP <> 6
         AND CODVEND = ${codVen}
         GROUP BY MONTH(DTREF)
     ) MET

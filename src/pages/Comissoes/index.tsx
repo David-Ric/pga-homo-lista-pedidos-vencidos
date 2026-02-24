@@ -430,6 +430,7 @@ export default function Comissoes() {
                   SELECT MONTH(DTREF) MES, SUM(PREVREC) VLRMET
                   FROM TGFMET (NOLOCK)
                   WHERE YEAR(DTREF) = YEAR(GETDATE())
+                  AND CODEMP <> 6
                   AND CODVEND = ${codVen}
                   GROUP BY MONTH(DTREF)
               ) MET
